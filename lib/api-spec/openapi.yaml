@@ -1,22 +1,31 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Car Evaluation System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dataset
+    description: Dataset management
+  - name: eda
+    description: Exploratory data analysis
+  - name: models
+    description: Machine learning models
+  - name: predict
+    description: Car prediction
+  - name: export
+    description: Export features
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,188 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dataset:
+    get:
+      operationId: getDataset
+      tags: [dataset]
+      summary: Get the built-in car evaluation dataset
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Dataset info and paginated rows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DatasetResponse"
+
+  /dataset/info:
+    get:
+      operationId: getDatasetInfo
+      tags: [dataset]
+      summary: Get dataset metadata (rows, columns, types, missing values)
+      responses:
+        "200":
+          description: Dataset metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DatasetInfo"
+
+  /eda/summary:
+    get:
+      operationId: getEdaSummary
+      tags: [eda]
+      summary: Summary statistics for all features
+      responses:
+        "200":
+          description: Summary statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EdaSummary"
+
+  /eda/distributions:
+    get:
+      operationId: getEdaDistributions
+      tags: [eda]
+      summary: Class and feature distribution counts
+      responses:
+        "200":
+          description: Distribution data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EdaDistributions"
+
+  /eda/correlation:
+    get:
+      operationId: getEdaCorrelation
+      tags: [eda]
+      summary: Encoded feature correlation matrix
+      responses:
+        "200":
+          description: Correlation matrix
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CorrelationMatrix"
+
+  /models/train:
+    post:
+      operationId: trainModels
+      tags: [models]
+      summary: Train all ML models (Decision Tree, Random Forest, KNN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrainConfig"
+      responses:
+        "200":
+          description: Training results for all models
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrainResult"
+
+  /models/results:
+    get:
+      operationId: getModelResults
+      tags: [models]
+      summary: Get latest trained model evaluation results
+      responses:
+        "200":
+          description: Model evaluation metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelResultsResponse"
+
+  /models/feature-importance:
+    get:
+      operationId: getFeatureImportance
+      tags: [models]
+      summary: Get feature importance from the Random Forest model
+      responses:
+        "200":
+          description: Feature importance scores
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeatureImportanceResponse"
+
+  /predict:
+    post:
+      operationId: predictCar
+      tags: [predict]
+      summary: Predict car quality using rule-based and ML methods
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CarInput"
+      responses:
+        "200":
+          description: Prediction results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PredictionResult"
+
+  /predict/history:
+    get:
+      operationId: getPredictionHistory
+      tags: [predict]
+      summary: Get recent prediction history
+      responses:
+        "200":
+          description: List of past predictions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PredictionRecord"
+
+  /export/predictions:
+    get:
+      operationId: exportPredictions
+      tags: [export]
+      summary: Export prediction history as CSV
+      responses:
+        "200":
+          description: CSV file content
+          content:
+            text/csv:
+              schema:
+                type: string
+
+  /export/report:
+    get:
+      operationId: exportReport
+      tags: [export]
+      summary: Export model evaluation report as JSON
+      responses:
+        "200":
+          description: JSON evaluation report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvaluationReport"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +222,355 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    DatasetRow:
+      type: object
+      properties:
+        buying:
+          type: string
+        maint:
+          type: string
+        doors:
+          type: string
+        persons:
+          type: string
+        lug_boot:
+          type: string
+        safety:
+          type: string
+        class:
+          type: string
+      required: [buying, maint, doors, persons, lug_boot, safety, class]
+
+    DatasetResponse:
+      type: object
+      properties:
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/DatasetRow"
+      required: [total, page, pageSize, rows]
+
+    ColumnInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        uniqueValues:
+          type: integer
+        missingValues:
+          type: integer
+        categories:
+          type: array
+          items:
+            type: string
+      required: [name, type, uniqueValues, missingValues, categories]
+
+    DatasetInfo:
+      type: object
+      properties:
+        totalRows:
+          type: integer
+        totalColumns:
+          type: integer
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/ColumnInfo"
+        classDistribution:
+          type: object
+          additionalProperties:
+            type: integer
+      required: [totalRows, totalColumns, columns, classDistribution]
+
+    FeatureStat:
+      type: object
+      properties:
+        feature:
+          type: string
+        valueCounts:
+          type: object
+          additionalProperties:
+            type: integer
+        mode:
+          type: string
+        uniqueCount:
+          type: integer
+      required: [feature, valueCounts, mode, uniqueCount]
+
+    EdaSummary:
+      type: object
+      properties:
+        totalSamples:
+          type: integer
+        features:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeatureStat"
+        classBalance:
+          type: object
+          additionalProperties:
+            type: number
+      required: [totalSamples, features, classBalance]
+
+    DistributionEntry:
+      type: object
+      properties:
+        label:
+          type: string
+        count:
+          type: integer
+        percentage:
+          type: number
+      required: [label, count, percentage]
+
+    FeatureDistribution:
+      type: object
+      properties:
+        feature:
+          type: string
+        distribution:
+          type: array
+          items:
+            $ref: "#/components/schemas/DistributionEntry"
+      required: [feature, distribution]
+
+    EdaDistributions:
+      type: object
+      properties:
+        classDistribution:
+          type: array
+          items:
+            $ref: "#/components/schemas/DistributionEntry"
+        featureDistributions:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeatureDistribution"
+      required: [classDistribution, featureDistributions]
+
+    CorrelationMatrix:
+      type: object
+      properties:
+        features:
+          type: array
+          items:
+            type: string
+        matrix:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+      required: [features, matrix]
+
+    TrainConfig:
+      type: object
+      properties:
+        testSplit:
+          type: number
+          default: 0.2
+        kNeighbors:
+          type: integer
+          default: 5
+      required: [testSplit]
+
+    ConfusionMatrixRow:
+      type: object
+      properties:
+        actual:
+          type: string
+        predicted:
+          type: object
+          additionalProperties:
+            type: integer
+      required: [actual, predicted]
+
+    ModelMetrics:
+      type: object
+      properties:
+        modelName:
+          type: string
+        accuracy:
+          type: number
+        precision:
+          type: number
+        recall:
+          type: number
+        f1Score:
+          type: number
+        confusionMatrix:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConfusionMatrixRow"
+        classReport:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: number
+        trainingSamples:
+          type: integer
+        testingSamples:
+          type: integer
+        trainTimeMs:
+          type: number
+      required: [modelName, accuracy, precision, recall, f1Score, confusionMatrix, classReport, trainingSamples, testingSamples, trainTimeMs]
+
+    TrainResult:
+      type: object
+      properties:
+        models:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModelMetrics"
+        bestModel:
+          type: string
+        trainedAt:
+          type: string
+      required: [models, bestModel, trainedAt]
+
+    ModelResultsResponse:
+      type: object
+      properties:
+        trained:
+          type: boolean
+        trainedAt:
+          type: ["string", "null"]
+        models:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModelMetrics"
+        bestModel:
+          type: ["string", "null"]
+      required: [trained, trainedAt, models, bestModel]
+
+    FeatureImportanceItem:
+      type: object
+      properties:
+        feature:
+          type: string
+        importance:
+          type: number
+      required: [feature, importance]
+
+    FeatureImportanceResponse:
+      type: object
+      properties:
+        available:
+          type: boolean
+        importance:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeatureImportanceItem"
+      required: [available, importance]
+
+    CarInput:
+      type: object
+      properties:
+        buying:
+          type: string
+          enum: [vhigh, high, med, low]
+        maint:
+          type: string
+          enum: [vhigh, high, med, low]
+        doors:
+          type: string
+          enum: ["2", "3", "4", "5more"]
+        persons:
+          type: string
+          enum: ["2", "4", "more"]
+        lug_boot:
+          type: string
+          enum: [small, med, big]
+        safety:
+          type: string
+          enum: [low, med, high]
+      required: [buying, maint, doors, persons, lug_boot, safety]
+
+    RuleDetail:
+      type: object
+      properties:
+        rule:
+          type: string
+        matched:
+          type: boolean
+        description:
+          type: string
+      required: [rule, matched, description]
+
+    PredictionResult:
+      type: object
+      properties:
+        ruleBasedResult:
+          type: string
+        ruleDetails:
+          type: array
+          items:
+            $ref: "#/components/schemas/RuleDetail"
+        mlResults:
+          type: array
+          items:
+            $ref: "#/components/schemas/MlPrediction"
+        bestMlResult:
+          $ref: "#/components/schemas/MlPrediction"
+        input:
+          $ref: "#/components/schemas/CarInput"
+      required: [ruleBasedResult, ruleDetails, mlResults, bestMlResult, input]
+
+    MlPrediction:
+      type: object
+      properties:
+        modelName:
+          type: string
+        prediction:
+          type: string
+        confidence:
+          type: number
+        probabilities:
+          type: object
+          additionalProperties:
+            type: number
+      required: [modelName, prediction, confidence, probabilities]
+
+    PredictionRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        input:
+          $ref: "#/components/schemas/CarInput"
+        ruleBasedResult:
+          type: string
+        mlResult:
+          type: string
+        confidence:
+          type: number
+        createdAt:
+          type: string
+      required: [id, input, ruleBasedResult, mlResult, confidence, createdAt]
+
+    EvaluationReport:
+      type: object
+      properties:
+        generatedAt:
+          type: string
+        datasetInfo:
+          $ref: "#/components/schemas/DatasetInfo"
+        modelResults:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModelMetrics"
+        bestModel:
+          type: ["string", "null"]
+        totalPredictions:
+          type: integer
+      required: [generatedAt, datasetInfo, modelResults, bestModel, totalPredictions]

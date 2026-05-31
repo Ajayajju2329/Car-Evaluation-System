@@ -16,6 +16,10 @@
     "cors": "^2.8.6",
     "drizzle-orm": "catalog:",
     "express": "^5.2.1",
+    "ml-cart": "^2.1.1",
+    "ml-knn": "^3.0.0",
+    "ml-matrix": "^6.12.2",
+    "ml-random-forest": "^2.1.0",
     "pino": "^9.14.0",
     "pino-http": "^10.5.0"
   },

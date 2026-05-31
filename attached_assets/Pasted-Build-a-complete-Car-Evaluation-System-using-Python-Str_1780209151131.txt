@@ -1,0 +1,180 @@
+Build a complete Car Evaluation System using Python, Streamlit, Pandas, NumPy, Matplotlib, Seaborn, and Scikit-Learn.
+
+Project Title:
+Car Evaluation System
+
+Objective:
+Develop a machine learning-powered application that evaluates the quality of a car based on its features and predicts whether the car is Unacceptable, Acceptable, Good, or Very Good.
+
+The system should support:
+1. Built-in Car Evaluation Dataset
+2. User-uploaded datasets
+3. Rule-based evaluation
+4. Machine learning-based evaluation
+
+Features:
+
+--------------------------------------------------
+1. Home Dashboard
+--------------------------------------------------
+- Professional Streamlit UI
+- Project overview
+- Sidebar navigation
+- Car evaluation workflow explanation
+
+--------------------------------------------------
+2. Dataset Management
+--------------------------------------------------
+- Use built-in Car Evaluation Dataset
+- Upload custom CSV dataset
+- Dataset validation
+- Dataset preview
+- Show rows, columns, data types
+- Display missing values
+
+--------------------------------------------------
+3. Exploratory Data Analysis
+--------------------------------------------------
+Generate:
+- Summary statistics
+- Class distribution charts
+- Feature distribution charts
+- Correlation heatmap
+- Interactive visualizations
+
+--------------------------------------------------
+4. Data Preprocessing
+--------------------------------------------------
+- Handle missing values
+- Encode categorical features
+- Label encoding
+- Train-test split
+- Feature transformation
+
+--------------------------------------------------
+5. Machine Learning Models
+--------------------------------------------------
+Implement:
+
+- Decision Tree Classifier
+- Random Forest Classifier
+- K-Nearest Neighbors (KNN)
+
+Allow users to:
+- Select model
+- Train model
+- Compare models
+
+--------------------------------------------------
+6. Model Evaluation
+--------------------------------------------------
+Display:
+
+- Accuracy
+- Precision
+- Recall
+- F1 Score
+- Confusion Matrix
+- Classification Report
+
+Provide comparison table for all models.
+
+--------------------------------------------------
+7. Rule-Based Evaluation Module
+--------------------------------------------------
+Create custom evaluation rules.
+
+Example:
+- High safety + low maintenance + good capacity
+  => Good or Very Good
+
+- High maintenance + low safety
+  => Unacceptable
+
+Display reasoning behind each rule-based decision.
+
+--------------------------------------------------
+8. Car Prediction Module
+--------------------------------------------------
+Allow users to enter:
+
+- Buying Price
+- Maintenance Cost
+- Number of Doors
+- Passenger Capacity
+- Luggage Boot Size
+- Safety Level
+
+Generate:
+- Rule-Based Result
+- ML Prediction
+- Confidence Score
+
+--------------------------------------------------
+9. Visualization Dashboard
+--------------------------------------------------
+Generate:
+
+- Feature Importance Graph
+- Class Distribution Graph
+- Accuracy Comparison Chart
+- Confusion Matrix Heatmap
+
+--------------------------------------------------
+10. Export Features
+--------------------------------------------------
+Allow users to:
+
+- Download prediction results as CSV
+- Download evaluation report
+
+--------------------------------------------------
+11. Documentation
+--------------------------------------------------
+Automatically generate:
+
+README.md
+requirements.txt
+
+--------------------------------------------------
+Project Structure
+--------------------------------------------------
+
+CarEvaluationSystem/
+│
+├── app.py
+├── dataset/
+├── models/
+├── reports/
+├── assets/
+├── README.md
+├── requirements.txt
+└── utils/
+
+--------------------------------------------------
+Technical Requirements
+--------------------------------------------------
+
+Use:
+
+- Python
+- Streamlit
+- Pandas
+- NumPy
+- Scikit-Learn
+- Matplotlib
+- Seaborn
+
+Code Requirements:
+
+- Modular code
+- Proper comments
+- Error handling
+- User-friendly UI
+- Responsive layout
+
+Run command:
+
+streamlit run app.py
+
+Generate complete production-ready code with all required files.
